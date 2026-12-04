@@ -13,7 +13,14 @@ VERSION = '0.4.1'
 KOKORO_VOICES = {'af_heart': 'Heart — American female', 'am_michael': 'Michael — American male', 'bf_emma': 'Emma — British female'}
 ROOT = Path(sys.executable).parent if getattr(sys, 'frozen', False) else Path(__file__).resolve().parent.parent
 STORE_BUILD = (ROOT / 'store-build.json').is_file()
-DATA = Path(os.environ.get('SKRIVI_TTS_DATA', str(Path(os.environ.get('LOCALAPPDATA', Path.home())) / 'SkriviTTS')))
+PORTABLE_BUILD = (ROOT / 'portable.flag').is_file()
+DATA = ROOT/'data' if PORTABLE_BUILD else Path(os.environ.get('SKRIVI_TTS_DATA', str(Path(os.environ.get('LOCALAPPDATA', Path.home())) / 'SkriviTTS')))
+
+def instance_server_name(root=ROOT, portable=PORTABLE_BUILD):
+    if not portable:
+        return 'SkriviTTS-reader-v1'
+    return 'SkriviTTS-portable-'+hashlib.sha256(str(Path(root).resolve()).encode()).hexdigest()[:16]
+
 
 def read_json(path, default=None):
     if not path.exists():
@@ -58,7 +65,10 @@ class Library:
         if STORE_BUILD and model['id'] in ('piper-talesyntese','kokoro-v1.0-onnx'):
             return ROOT.parent/'models'/model['id']
         entry = self.registry['models'].get(model['id'])
-        return Path(entry['path']) if entry else self.root / 'models' / model['id']
+        if PORTABLE_BUILD:
+            return self.root / 'models' / model['id']
+        path = Path(entry['path']) if entry else self.root / 'models' / model['id']
+        return self.root / path if entry and not path.is_absolute() else path
 
     def ready(self, model):
         entry = self.registry['models'].get(model['id'])
@@ -76,7 +86,10 @@ class Library:
             progress('Verifying ' + item['path'])
             if not target.is_file() or target.stat().st_size != item['bytes'] or sha256(target) != item['sha256']:
                 raise ValueError('Model verification failed: ' + item['path'])
-        self.registry['models'][model['id']] = {'path': str(source), 'revision': model['revision']}
+        if PORTABLE_BUILD and source != (self.root/'models'/model['id']).resolve():
+            raise ValueError('Portable models must be copied into this folder first.')
+        stored = source.relative_to(self.root.resolve()).as_posix() if source.is_relative_to(self.root.resolve()) else str(source)
+        self.registry['models'][model['id']] = {'path': stored, 'revision': model['revision']}
         write_json(self.registry_path, self.registry)
 
     def install(self, model, progress=lambda _: None, cancel=None, source=None):

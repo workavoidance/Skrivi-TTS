@@ -11,3 +11,5 @@ local-*.json
 *.onnx_data
 *.exe
 *.dll
+
+.pytest_cache/

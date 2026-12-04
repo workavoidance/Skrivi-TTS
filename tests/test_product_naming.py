@@ -25,7 +25,9 @@ class ProductNamingTests(unittest.TestCase):
         self.assertIn("setWindowTitle('Skrivi Lytt')", source)
         self.assertIn("setApplicationDisplayName('Skrivi Lytt')", source)
         self.assertIn("setApplicationName('Skrivi TTS')", source)
-        self.assertIn("connectToServer('SkriviTTS-reader-v1')", source)
+        from core import instance_server_name
+        self.assertEqual(instance_server_name(portable=False), 'SkriviTTS-reader-v1')
+        self.assertIn('connectToServer(server_name)', source)
         self.assertIn("setOrganizationName('Skrivi')", source)
 
     def test_both_languages_keep_the_product_name(self):
