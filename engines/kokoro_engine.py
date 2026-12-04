@@ -2,6 +2,9 @@
 import numpy as np
 import onnxruntime as ort
 from kokoro_onnx import Kokoro
+from kokoro_onnx.config import EspeakConfig
+import espeakng_loader
+from core import native_speech_path
 from misaki import en, espeak
 
 class Engine:
@@ -14,7 +17,9 @@ class Engine:
                                     providers=['CPUExecutionProvider'])
         if next(i.type for i in session.get_inputs() if i.name=='speed')!='tensor(float)':
             raise ValueError('Unexpected Kokoro model input format.')
-        self.model=Kokoro.from_session(session,str(assets/'voices-v1.0.bin'))
+        espeak_config=EspeakConfig(data_path=native_speech_path(espeakng_loader.get_data_path()),
+                                   lib_path=native_speech_path(espeakng_loader.get_library_path()))
+        self.model=Kokoro.from_session(session,str(assets/'voices-v1.0.bin'),espeak_config=espeak_config)
         class FloatSpeedSession:
             def get_inputs(self): return session.get_inputs()
             def run(self, outputs, inputs):
