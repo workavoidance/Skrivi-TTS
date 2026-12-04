@@ -551,3 +551,11 @@ Kokoro test dependencies are isolated in build/english-env; installed package lo
 and a required speed-input dtype correction are documented. Repeatable test/cache
 scripts are checked in. Next: user chooses an English voice, then integrate Kokoro
 and package an app update without downloading weights again.
+
+
+## Portable folder prototype — 4 December 2026
+
+Isolated branch feat/portable-folder-20261204 implements folder-local resources and preferences. See docs/PORTABLE.md for build provenance and scope. Packaging and relocation verification are in progress; no public release, installed-cache changes or new accuracy claims.
+
+
+Portable local validation passed on 4 December 2026; see docs/PORTABLE.md for exact checks, recorded commits and remaining independent-PC testing. No installed app or user cache was replaced.

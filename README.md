@@ -118,3 +118,6 @@ Application source/icon: MIT. Talesyntese weights: CC0. Kokoro: Apache-2.0.
 Speech runtimes include GPL components; Qt uses LGPL. Their licenses and source
 instructions are retained. See [notices](THIRD_PARTY_NOTICES.md) and
 [corresponding sources/build instructions](docs/SOURCES.md).
+
+
+Portable local test builds: see [folder-based setup and limitations](docs/PORTABLE.md).

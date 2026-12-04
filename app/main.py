@@ -17,7 +17,7 @@ from PySide6.QtGui import QAction,QActionGroup,QKeySequence,QShortcut,QCursor
 from PySide6.QtWidgets import (QApplication,QCheckBox,QComboBox,QDialog,QDoubleSpinBox,
  QFileDialog,QFormLayout,QFrame,QHBoxLayout,QLabel,QMenu,QMessageBox,QProgressBar,
  QPushButton,QTabWidget,QTextEdit,QTreeWidget,QTreeWidgetItem,QVBoxLayout,QWidget,QSystemTrayIcon)
-from core import STORE_BUILD,runtime_executable,ocr_assets,DATA,ROOT,VERSION,KOKORO_VOICES,Library,catalog,defaults,read_json,write_json
+from core import instance_server_name,PORTABLE_BUILD,STORE_BUILD,runtime_executable,ocr_assets,DATA,ROOT,VERSION,KOKORO_VOICES,Library,catalog,defaults,read_json,write_json
 from client import Client
 from reader_core import load_preferences,choose_language,model_for_language
 from screen_region import RegionOverlay
@@ -90,6 +90,8 @@ class Reader(QDialog):
             except Exception:QTimer.singleShot(0,lambda:self.show_error('Screen-region shortcut unavailable. Use Read screen region in the tray.'))
         self.restore_preferences();self.refresh_models();self.update_route();self.change_ui_language()
         self._saving_ready=True
+        if PORTABLE_BUILD:
+            self.startup.setChecked(False);self.startup.setEnabled(False)
         if STORE_BUILD:
             self.startup.setEnabled(False);self.download_button.hide();self.import_button.hide();self.cancel_download.hide()
         self.tray.show() if not preview else None
@@ -246,6 +248,7 @@ class Reader(QDialog):
         self.tray_read.setText(tr('Read selected text')+' · '+selected)
 
     def change_startup(self,checked):
+        if PORTABLE_BUILD:return
         previous=self.preferences['startup']
         try:
             if not self.preview:set_startup(checked)
@@ -546,6 +549,9 @@ class Reader(QDialog):
 
 
 def main():
+    if '--portable-check' in sys.argv:
+        from portable_check import main as check_portable
+        sys.exit(check_portable())
     if '--check-startup' in sys.argv:
         app=QApplication([])
         widget=QTextEdit();widget.setPlainText('A packaged reader startup check.')
@@ -561,11 +567,12 @@ def main():
     from PySide6.QtNetwork import QLocalServer,QLocalSocket
     app=QApplication(sys.argv);app.setApplicationName('Skrivi TTS');app.setApplicationDisplayName('Skrivi Lytt');app.setOrganizationName('Skrivi')
     app.setQuitOnLastWindowClosed(False);app.setWindowIcon(speech_icon())
-    socket=QLocalSocket();socket.connectToServer('SkriviTTS-reader-v1')
+    server_name=instance_server_name()
+    socket=QLocalSocket();socket.connectToServer(server_name)
     if socket.waitForConnected(200):
         socket.write(b'open');socket.flush();socket.waitForBytesWritten(200);return
     server=QLocalServer();server.setSocketOptions(QLocalServer.SocketOption.UserAccessOption)
-    if not server.listen('SkriviTTS-reader-v1'):raise RuntimeError('Skrivi Lytt is already starting.')
+    if not server.listen(server_name):raise RuntimeError('Skrivi Lytt is already starting.')
     app.setStyleSheet(application_stylesheet(app.palette()))
     app.paletteChanged.connect(lambda palette:app.setStyleSheet(application_stylesheet(palette)))
     window=Reader(app)
