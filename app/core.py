@@ -16,6 +16,19 @@ STORE_BUILD = (ROOT / 'store-build.json').is_file()
 PORTABLE_BUILD = (ROOT / 'portable.flag').is_file()
 DATA = ROOT/'data' if PORTABLE_BUILD else Path(os.environ.get('SKRIVI_TTS_DATA', str(Path(os.environ.get('LOCALAPPDATA', Path.home())) / 'SkriviTTS')))
 
+def native_speech_path(path):
+    """eSpeak's Windows file API requires an ASCII path; use an existing short name."""
+    path = str(path)
+    if os.name != 'nt' or path.isascii():
+        return path
+    import ctypes
+    buffer = ctypes.create_unicode_buffer(32768)
+    length = ctypes.windll.kernel32.GetShortPathNameW(path, buffer, len(buffer))
+    if not length or length >= len(buffer) or not buffer.value.isascii():
+        raise ValueError('Move this app to a folder with English letters, such as D:/Skrivi, so the speech engine can read its data.')
+    return buffer.value
+
+
 def instance_server_name(root=ROOT, portable=PORTABLE_BUILD):
     if not portable:
         return 'SkriviTTS-reader-v1'

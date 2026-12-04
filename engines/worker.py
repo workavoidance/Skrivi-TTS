@@ -13,7 +13,7 @@ os.environ['HF_HUB_OFFLINE'] = '1'
 os.environ['HF_HUB_DISABLE_TELEMETRY'] = '1'
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'app'))
-from core import validate
+from core import validate, native_speech_path
 
 class Session:
     def __init__(self):
@@ -81,7 +81,8 @@ class Session:
                     self.engine = Engine(assets, settings)
                 elif model['engine'] == 'piper':
                     from piper import PiperVoice
-                    self.engine = PiperVoice.load(assets / model['files'][0]['path'], use_cuda=False)
+                    from piper.voice import ESPEAK_DATA_DIR
+                    self.engine = PiperVoice.load(assets / model['files'][0]['path'], use_cuda=False, espeak_data_dir=native_speech_path(ESPEAK_DATA_DIR))
                 else:
                     raise ValueError('Unknown engine adapter: ' + model['engine'])
             load_seconds = time.perf_counter() - load

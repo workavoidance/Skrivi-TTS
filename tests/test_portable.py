@@ -39,3 +39,8 @@ def test_portable_instances_do_not_activate_installed_reader(tmp_path,monkeypatc
     assert core.instance_server_name(portable=False)=='SkriviTTS-reader-v1'
     assert core.instance_server_name().startswith('SkriviTTS-portable-')
     assert core.instance_server_name(bundle)!=core.instance_server_name(tmp_path/'other')
+
+
+def test_native_speech_path_preserves_ascii_paths(tmp_path,monkeypatch):
+    core,_=load_core(tmp_path,monkeypatch)
+    assert core.native_speech_path('D:/Skrivi/data')=='D:/Skrivi/data'

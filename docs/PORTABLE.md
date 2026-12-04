@@ -23,3 +23,5 @@ python scripts/build-portable.py --library C:/path/to/SkriviTTS --output dist/Sk
 ```
 
 Keep generated bundles, evidence and archives out of Git. Validate the executable after moving the complete folder, with host cache paths redirected to empty directories.
+
+Windows eSpeak data lookup uses an ASCII short path when available. If a drive does not supply one, place the folder in a path using English letters, such as D:/Skrivi. The app reports this requirement instead of silently using another cache.
