@@ -9,6 +9,8 @@ from misaki import en, espeak
 
 class Engine:
     def __init__(self, assets, settings):
+        if not str(espeakng_loader.get_data_path()).isascii():
+            raise ValueError('For English speech, move the whole app folder to a path using English letters, such as D:/Skrivi.')
         self.settings=settings
         options=ort.SessionOptions()
         options.intra_op_num_threads=settings['threads']
